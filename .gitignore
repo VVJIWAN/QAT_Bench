@@ -1,0 +1,23 @@
+# Python / OS / Test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# Model weights, tokenized caches, and checkpoints
+*.pt
+*.pth
+*.safetensors
+*.bin
+hf_cache/
+
+# Presentation materials (excluded from repo)
+*.pptx
+qat_bench/scripts/build_presentation.py
+**/presentation_figs/
+
+# Local runtime artifacts (keep verified RTX 5090 results)
+qat_bench/artifacts/data_cache/
+qat_bench/artifacts/checkpoints/
+qat_bench/artifacts/logs/
+qat_bench/artifacts/results/

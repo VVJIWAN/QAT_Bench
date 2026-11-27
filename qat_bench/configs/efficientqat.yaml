@@ -1,0 +1,25 @@
+stage1:
+  train_size: 2048
+  val_size: 64
+  batch_size: 8
+  cache_infer_batch_size: 32
+  epochs: 2
+  early_stop: 0
+  quant_lr: 1.0e-4
+  weight_lr_w3: 1.0e-5
+  weight_lr_w2: 2.0e-5
+  min_lr_factor: 20.0
+  weight_decay: 0.0
+  clip_grad: null
+
+stage2:
+  train_start_idx: 2048
+  max_steps: 750
+  scales_lr_w3: 1.0e-5
+  scales_lr_w2: 2.0e-5
+  lr_scheduler: "cosine"
+  warmup_ratio: 0.03
+  max_grad_norm: 0.3
+  weight_decay: 0.0
+  block_gradient_checkpointing: true
+  eval_steps: [250, 500, 750]

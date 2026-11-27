@@ -1,0 +1,42 @@
+{
+  "run_id": "Exp-3w3-asym-gen",
+  "backbone": "meta-llama/Llama-3.2-1B",
+  "method": "bitdistiller",
+  "wbits": 3,
+  "grid": "INT3-Asym",
+  "track": "gen",
+  "seed": 42,
+  "lr_config": "lr=8e-06",
+  "total_tokens": 8192000,
+  "peak_phys_gb": 8.3226,
+  "lifetime_max_phys_gb": 8.3226,
+  "s1_peak_phys_gb": null,
+  "s2_peak_phys_gb": null,
+  "peak_mps_cur_gb": 18.3779,
+  "peak_mps_drv_gb": 19.1621,
+  "delta_swap_gb": 0.0,
+  "preprocess_time_s": 402.07,
+  "train_time_s": 1532.54,
+  "total_time_s": 1934.61,
+  "step_time_ms_avg": 1532.53,
+  "step_time_ms_std": 16.3,
+  "wt_ppl_step0": 22.485,
+  "wt_ppl_history": {
+    "250": 13.2995,
+    "500": 13.179,
+    "750": 13.0875,
+    "1000": 13.1005
+  },
+  "c4_ppl_history": {
+    "500": 16.6821
+  },
+  "wt_ppl_final": 13.1005,
+  "c4_ppl_final": 16.5179,
+  "diverged": false,
+  "notes": "gen_4gram=0.618; gamma=0.6382; CUDA(NVIDIA GeForce RTX 5090) VRAM alloc=18.38 GiB / reserved=19.16 GiB",
+  "device_backend": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 5090",
+  "peak_host_ram_gb": 8.3226,
+  "peak_vram_alloc_gb": 18.3779,
+  "peak_vram_reserved_gb": 19.1621
+}

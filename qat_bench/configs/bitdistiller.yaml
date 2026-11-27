@@ -1,0 +1,36 @@
+autoclip:
+  micro_batch: 8
+  n_grid: 20
+  max_shrink: 0.5
+  n_sample_token: 512
+  exclude_patterns: ["q_", "k_", "query", "key", "Wqkv"]
+
+teacher_gen:
+  num_samples: 4000
+  prefix_len: 64
+  new_tokens: 448
+  batch_size: 32
+  temperature: 0.7
+  top_p: 1.0
+  top_k: 0
+  repetition_penalty: 1.0
+  do_sample: true
+  seed: 42
+  min_unique_4gram_ratio: 0.65
+
+cakld:
+  cakld_steps: 10
+  gamma_mode: "max_prob"
+
+train:
+  max_steps: 1000
+  gen_epochs: 4
+  raw_epochs: 1
+  lr: 8.0e-6
+  lr_scheduler: "constant"
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  block_gradient_checkpointing: true
+  eval_steps: [250, 500, 750, 1000]
+  decision_gate_phys_gb: 22.5
+  decision_gate_swap_gb: 0.5

@@ -1,0 +1,19 @@
+# Install PyTorch matching your target backend first, e.g.:
+#   CUDA 12.8 (RTX 5090 / sm_120): pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+#   macOS Apple Silicon (MPS):     pip install torch>=2.5
+
+transformers==4.46.3
+datasets==3.6.0
+accelerate==1.5.2
+huggingface-hub==0.36.2
+tokenizers==0.20.3
+safetensors>=0.4.5
+sentencepiece>=0.2.0
+protobuf>=4.25.0
+zstandard>=0.22.0
+scipy>=1.11.0
+psutil>=5.9.0
+pyyaml>=6.0
+matplotlib>=3.8.0
+pytest>=8.0.0
+tqdm>=4.66.0
