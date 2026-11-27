@@ -49,6 +49,16 @@ def _format_ppl_traj(r: dict[str, Any]) -> str:
     return " -> ".join(parts)
 
 
+def _format_step_time(r: dict[str, Any]) -> str:
+    avg_ms = r.get("step_time_ms_avg")
+    std_ms = r.get("step_time_ms_std")
+    if avg_ms is None:
+        return "-"
+    if std_ms is None:
+        return f"{float(avg_ms):.1f}±N/A"
+    return f"{float(avg_ms):.1f}±{float(std_ms):.1f}"
+
+
 def _to_row(r: dict[str, Any]) -> list[str]:
     return [
         str(r.get("run_id", "")),
@@ -65,7 +75,7 @@ def _to_row(r: dict[str, Any]) -> list[str]:
         f"{r.get('preprocess_time_s', 0.0):.1f}",
         f"{r.get('train_time_s', 0.0):.1f}",
         f"{r.get('total_time_s', 0.0):.1f}",
-        f"{r.get('step_time_ms_avg', 0.0):.1f}±{r.get('step_time_ms_std', 0.0):.1f}",
+        _format_step_time(r),
         _format_ppl_traj(r),
         f"{r.get('c4_ppl_final', 0.0):.2f}",
         str(r.get("notes", "")),

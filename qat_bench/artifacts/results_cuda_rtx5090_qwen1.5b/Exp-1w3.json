@@ -19,7 +19,7 @@
   "train_time_s": 1007.1,
   "total_time_s": 1766.07,
   "step_time_ms_avg": 1342.77,
-  "step_time_ms_std": 0.0,
+  "step_time_ms_std": null,
   "wt_ppl_step0": 22.2084,
   "wt_ppl_history": {
     "after_s1": 11.4375,
