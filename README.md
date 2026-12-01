@@ -13,7 +13,7 @@
   - EfficientQAT는 Stage 1 (`2,048 × 512 × 2 ep = 2.097M`) + Stage 2 (`750 steps × 8,192 = 6.144M`) = **`8.241M tokens`** (`+0.6%`)
 - **데이터 및 평가셋**:
   - 학습: `DKYoon/SlimPajama-6B` 셔플 스트리밍 샤드 (`calib 128`, `val 128`, `train 16,000`)
-  - 평가: `WikiText-2 Test` (`eval_seqlen=2048`) 및 `C4 Val` (`256 × 2048`, 100% OOD)
+  - 평가: `WikiText-2 Test` (`eval_seqlen=2048`) 및 `C4 Val` (`256 × 2048`, 별도 평가셋 / Held-out — 학습 코퍼스에도 C4 도메인이 ~28.7% 포함되므로 순수 OOD가 아닌 분리 평가셋으로 해석)
 - **학습률 정책**: 각 논문 공식 대표 LR 고정 (별도 튜닝 배제)
 - **공정성 기준 구현 (단일 GPU 순수 PyTorch)**:
   - 세 기법의 본래 메모리·연산 비용을 왜곡 없이 비교하기 위해 DeepSpeed CPU Offload, 8-bit 옵티마이저, Triton 비트 패킹 커널 등 인프라 최적화는 배제하고 단일 GPU 순수 PyTorch FP32 `AdamW(foreach=False)`로 통일했습니다.
@@ -21,17 +21,17 @@
 
 ---
 
-## 2. 실측 결과 요약 (`NVIDIA GeForce RTX 5090 32 GB`, `ΔSwap = 0.000 GiB`)
+## 2. 실측 결과 요약 (`NVIDIA GeForce RTX 5090 32 GB`, Linux 환경 스왑 미계측)
 
 > **측정 각주**
-> - **EfficientQAT Peak VRAM** (`4.80 GiB` Llama / `6.14 GiB` Qwen)은 `step=0` 진단 평가(`_MinMaxEvalWrapper`)가 포함된 전체 실행 피크입니다. 사전 스모크에서 측정한 순수 Stage 1/2 학습 VRAM 피크는 Llama 기준 `~2.3 GiB`입니다.
-> - **BitDistiller 전처리/총시간(`*`)**은 동일 격자·트랙 연속 실행 시 캐시된 AutoClip 또는 `gen_4k.pt`를 재사용한 실측값입니다. 초회 단독 실행 시 AutoClip(`Llama ~4.9m`, `Qwen ~10–11m`) 및 Teacher 생성(`Llama 6.7m`, `Qwen ~20m`) 시간이 추가됩니다.
-> - 두 백본 모두 동일 RTX 5090 GPU에서 실행되었으나, CPU 호스트 환경(Llama `Ryzen 7 7800X3D`, Qwen `Xeon Platinum`) 차이로 절대 벽시계 시간은 각 백본 내부 기준으로 비교해야 합니다.
+> - **EfficientQAT Peak VRAM** (`4.80 GiB` Llama / `6.14 GiB` Qwen)은 `step=0` 진단 평가(`_MinMaxEvalWrapper`)가 포함된 전체 실행 피크입니다. 사전 스모크에서 측정한 순수 Stage 1/2 학습 VRAM 피크는 Llama 기준 `~2.3 GiB`입니다(Qwen 순수 학습 피크 미측정).
+> - **BitDistiller 전처리/총시간(`*`)**은 동일 격자·트랙 연속 실행 시 캐시된 AutoClip 또는 `gen_4k.pt`를 재사용한 실측값입니다. 초회 단독 실행 시 AutoClip(`Llama 4.8m`, `Qwen ~10.0m`) 및 Teacher 생성(`Llama 6.7m`, `Qwen ~20.4m`) 시간이 추가됩니다.
+> - 두 백본 모두 동일 RTX 5090 GPU에서 실행되었으나, CPU 호스트 환경(Llama `Ryzen 7 7800X3D`, Qwen 공유 `Xeon Platinum`) 차이 및 Qwen 호스트 내부 `±15%` 런타임 지터가 존재하므로, 절대 벽시계 시간 비교 시 유의해야 합니다.
 
 ### 2.1 `meta-llama/Llama-3.2-1B` (`Exp-0 BF16: WT2 9.7577 / C4 12.7720`)
 
 #### W3 (3-bit)
-| 구분 | 실험 ID | 기법 (격자 / 트랙) | Step 0 | 최종 WT2 (↓) | 최종 C4 OOD (↓) | 본학습 / 총시간 | Peak VRAM (alloc/res) | Host RAM |
+| 구분 | 실험 ID | 기법 (격자 / 트랙) | Step 0 | 최종 WT2 (↓) | 최종 C4 Val (↓) | 본학습 / 총시간 | Peak VRAM (alloc/res) | Host RAM |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | 동일 격자 | `Exp-1w3` | EfficientQAT (`INT3-Asym`) | 34.95 | **12.486** | **16.089** | 7.9m / **12.4m** | **4.80 / 5.07 GiB** | 12.40 GiB |
 | 동일 격자 | `Exp-3w3-asym-raw` | BitDistiller (`INT3-Asym`, raw) | 22.49 | **12.583** | **16.147** | 25.6m / 25.6m\* | 18.38 / 19.12 GiB | 7.94 GiB |
@@ -41,7 +41,7 @@
 | 고유 격자 | `Exp-2w3-sym` | LR-QAT (`INT3-Sym`) | 51.40 | 14.022 | 18.078 | 13.3m / 13.4m | 5.69 / 6.44 GiB | **3.36 GiB** |
 
 #### W2 (2-bit, `INT2-Asym`)
-| 순위 | 실험 ID | 기법 (트랙) | Step 0 | 최종 WT2 (↓) | 최종 C4 OOD (↓) | 본학습 / 총시간 | Peak VRAM (alloc/res) | Host RAM |
+| 순위 | 실험 ID | 기법 (트랙) | Step 0 | 최종 WT2 (↓) | 최종 C4 Val (↓) | 본학습 / 총시간 | Peak VRAM (alloc/res) | Host RAM |
 |---:|---|---|---:|---:|---:|---:|---:|---:|
 | 1 | `Exp-3w2-raw` | BitDistiller (`raw`) | **2,486** | **24.304** | **27.433** | 25.6m / 25.6m\* | 18.38 / 19.19 GiB | 7.93 GiB |
 | 2 | `Exp-2w2` | LR-QAT | 27,077 | **28.113** | 31.654 | 13.8m / 14.1m | 5.72 / 6.52 GiB | **3.50 GiB** |
@@ -53,7 +53,7 @@
 ### 2.2 `Qwen/Qwen2.5-1.5B` (`Exp-0 BF16: WT2 9.2708 / C4 13.0489`)
 
 #### W3 (3-bit) — 대칭 6건 + 추가 절제 1건 (`Exp-3w3-nf3-raw`)
-| 구분 | 실험 ID | 기법 (격자 / 트랙) | Step 0 | 최종 WT2 (↓) | 최종 C4 OOD (↓) | 본학습 / 총시간 | Peak VRAM (alloc/res) | Host RAM |
+| 구분 | 실험 ID | 기법 (격자 / 트랙) | Step 0 | 최종 WT2 (↓) | 최종 C4 Val (↓) | 본학습 / 총시간 | Peak VRAM (alloc/res) | Host RAM |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | 동일 격자 | `Exp-1w3` | EfficientQAT (`INT3-Asym`) | 22.21 | **10.996** | 15.025 | 16.8m / **29.4m** | **6.14 / 6.60 GiB** | 10.87 GiB |
 | 동일 격자 | `Exp-3w3-asym-raw` | BitDistiller (`INT3-Asym`, raw) | 14.84 | **11.051** | **14.996** | 48.3m / 48.4m\* | 23.88 / 25.46 GiB | 9.71 GiB |
@@ -64,7 +64,7 @@
 | 추가 절제 | `Exp-3w3-nf3-raw` | BitDistiller (`NF3-Asym`, raw) | **12.83** | **10.722** | **14.651** | 67.4m / 67.5m\* | 24.51 / 26.08 GiB | 9.71 GiB |
 
 #### W2 (2-bit, `INT2-Asym`)
-| 순위 | 실험 ID | 기법 (트랙) | Step 0 | 최종 WT2 (↓) | 최종 C4 OOD (↓) | 본학습 / 총시간 | Peak VRAM (alloc/res) | Host RAM |
+| 순위 | 실험 ID | 기법 (트랙) | Step 0 | 최종 WT2 (↓) | 최종 C4 Val (↓) | 본학습 / 총시간 | Peak VRAM (alloc/res) | Host RAM |
 |---:|---|---|---:|---:|---:|---:|---:|---:|
 | 1 | `Exp-3w2-raw` | BitDistiller (`raw`) | **1,349** | **19.290** | **23.140** | 51.7m / 51.7m\* | 23.88 / 25.53 GiB | 9.71 GiB |
 | 2 | `Exp-3w2-gen` | BitDistiller (`gen`) | **1,349** | 21.603 | 25.429 | 50.4m / 61.4m\* | 23.88 / 25.53 GiB | 15.48 GiB |
