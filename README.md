@@ -26,7 +26,7 @@
 > **측정 각주**
 > - **EfficientQAT Peak VRAM** (`4.80 GiB` Llama / `6.14 GiB` Qwen)은 `step=0` 진단 평가(`_MinMaxEvalWrapper`)가 포함된 전체 실행 피크입니다. 사전 스모크에서 측정한 순수 Stage 1/2 학습 VRAM 피크는 Llama 기준 `~2.3 GiB`입니다(Qwen 순수 학습 피크 미측정).
 > - **BitDistiller 전처리/총시간(`*`)**은 동일 격자·트랙 연속 실행 시 캐시된 AutoClip 또는 `gen_4k.pt`를 재사용한 실측값입니다. 초회 단독 실행 시 AutoClip(`Llama 4.8m`, `Qwen ~10.0m`) 및 Teacher 생성(`Llama 6.7m`, `Qwen ~20.4m`) 시간이 추가됩니다.
-> - 두 백본 모두 동일 RTX 5090 GPU에서 실행되었으나, CPU 호스트 환경(Llama `Ryzen 7 7800X3D`, Qwen 공유 `Xeon Platinum`) 차이 및 Qwen 호스트 내부 `±15%` 런타임 지터가 존재하므로, 절대 벽시계 시간 비교 시 유의해야 합니다.
+> - 두 백본 모두 동일 RTX 5090 GPU에서 실행되었으나, CPU 호스트 환경(Llama `Ryzen 7 7800X3D`, Qwen 공유 `Xeon Platinum`) 차이 및 Qwen 호스트 내부 `±15%` 런타임 지터가 존재하므로, 실제 경과 시간(wall-clock time)을 직접 비교할 때 유의해야 합니다.
 
 ### 2.1 `meta-llama/Llama-3.2-1B` (`Exp-0 BF16: WT2 9.7577 / C4 12.7720`)
 
